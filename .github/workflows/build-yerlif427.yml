@@ -1,0 +1,50 @@
+name: Build YerliF427 Firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      vehicle:
+        description: 'Arac Tipi (plane veya copter)'
+        required: true
+        default: 'plane'
+        type: choice
+        options:
+          - plane
+          - copter
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: ArduPilot Kodunu Cek
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: ARM Derleyici ve Python Paketlerini Kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib python3-pip
+          pip3 install empy==3.3.4 pexpect future intelhex packaging pyserial
+
+      - name: Bootloader Derle
+        run: |
+          ./waf configure --board YerliF427 --bootloader
+          ./waf bootloader
+          cp build/YerliF427/bin/AP_Bootloader.bin Tools/bootloaders/YerliF427_bl.bin
+
+      - name: Ana Firmware Derle
+        run: |
+          ./waf configure --board YerliF427
+          ./waf ${{ inputs.vehicle }}
+
+      - name: Cikti Dosyalarini Paketle
+        uses: actions/upload-artifact@v4
+        with:
+          name: YerliF427-${{ inputs.vehicle }}-firmware
+          path: |
+            Tools/bootloaders/YerliF427_bl.bin
+            build/YerliF427/bin/ardu*.apj
+            build/YerliF427/bin/ardu*_with_bl.hex
