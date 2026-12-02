@@ -1,0 +1,40 @@
+# Yerli STM32F427 Ucus Karti - Bootloader Tanim Dosyasi
+
+MCU STM32F427xx STM32F427xx
+
+# 2MB Dahili Flash, ilk 64KB bootloader + flash parametre alani icin ayrildi
+BOARD_FLASH_SIZE 2048
+FLASH_RESERVE_START_KB 0
+define FLASH_BOOTLOADER_LOAD_KB 64
+
+# 16 MHz Harici Kristal (X322516MLB4SI)
+OSCILLATOR_HZ 16000000
+
+# 32-bit Sistem Zamanlayicisi (Bosta olan TIM5)
+STM32_ST_USE_TIMER 5
+
+# Ozel Kart Kimligi (Yerel kullanim icin)
+APJ_BOARD_ID 1050
+
+# USB Kimlikleri
+define USB_VENDOR 0x1209
+define USB_PRODUCT 0x5740
+define USB_STRING_MANUFACTURER "YerliFC"
+define USB_STRING_PRODUCT "YerliF427-BL"
+
+# USB OTG FS (VBUS sense pini yok)
+PA11 OTG_FS_DM OTG1
+PA12 OTG_FS_DP OTG1
+SERIAL_ORDER OTG1
+
+# SWD Hata Ayiklama
+PA13 JTMS-SWDIO SWD
+PA14 JTCK-SWCLK SWD
+
+# Durum LED'i (Active HIGH)
+PE2 LED_BOOTLOADER OUTPUT LOW
+define HAL_LED_ON 1
+
+# Bootloader sirasinda SPI ciplerini pasif (HIGH) tut
+PB0 BARO_CS OUTPUT HIGH
+PE0 MPU9250_CS OUTPUT HIGH
